@@ -93,24 +93,24 @@ function finalizarParada() {
     rl.question("\nDigite o número do registro que deseja encerrar: ", (num) => {
         let index = parseInt(num) - 1;
 
-        // Validação: checa se o índice digitado é válido e se a máquina já não estava operando
+       
         if (historicoParadas[index]) {
             if (historicoParadas[index].miliInicio === null) {
                 console.log("\n⚠️ Esse registro já foi finalizado anteriormente.");
             } else {
                 let agora = new Date();
                 let horaFim = agora.toLocaleTimeString();
-                let miliFim = Date.now(); // 🌟 Registra o milissegundo exato do fim
+                let miliFim = Date.now(); // 🌟 
 
-                // Faz a conta matemática: diferença em milissegundos -> segundos -> minutos
+                
                 let tempoMilissegundos = miliFim - historicoParadas[index].miliInicio;
                 let tempoMinutos = (tempoMilissegundos / 1000 / 60).toFixed(1); 
 
-                // Atualiza o status com o tempo calculado
+                
                 historicoParadas[index].status = `Operando ✅ (Parou por ${tempoMinutos} min)`;
                 historicoParadas[index].horaFim = horaFim;
                 
-                // Segurança: "limpa" o miliInicio para sabermos que já foi calculada
+                
                 historicoParadas[index].miliInicio = null; 
 
                 console.log(`\n🎉 Máquina ${historicoParadas[index].maquina} voltou a rodar às ${horaFim}!`);
@@ -123,5 +123,55 @@ function finalizarParada() {
     });
 }
 
-// Inicializa o programa pela primeira vez
+
 exibirMenu();
+
+function classificarParada(motivo) {
+    if (motivo === "Troca de molde" || motivo === "Manutenção preventiva") {
+        return "Parada Planejada";
+    } else {
+        return "Parada NÃO Planejada (Alerta!)";
+    }
+}
+
+function calcularPrejuizo(horasParadas, custoPorHora) {
+    return horasParadas * custoPorHora;
+}
+
+function gerarRelatorio(listaDeParadas) {
+    let prejuizoTotalGeral = 0;
+    let totalHorasParadas = 0;
+
+    console.log("\n=========================================");
+    console.log("   RELATÓRIO CONSOLIDADO DE PARADAS      ");
+    console.log("=========================================");
+
+    
+    for (let parada of listaDeParadas) {
+        let prejuizoDaParada = calcularPrejuizo(parada.horas, parada.custoHora);
+        let tipo = classificarParada(parada.motivo);
+
+       
+        prejuizoTotalGeral += prejuizoDaParada;
+        totalHorasParadas += parada.horas;
+
+        
+        console.log(`> Máquina: ${parada.maquina} | Motivo: ${parada.motivo} (${tipo})`);
+        console.log(`  Tempo: ${parada.horas}h | Prejuízo: R$ ${prejuizoDaParada.toFixed(2)}`);
+        console.log("-----------------------------------------");
+    }
+
+   
+    console.log("=========================================");
+    console.log(` TOTAL DE HORAS PARADAS: ${totalHorasParadas}h`);
+    console.log(` PREJUÍZO TOTAL DO DIA:  R$ ${prejuizoTotalGeral.toFixed(2)}`);
+    console.log("=========================================\n");
+}
+
+let historicoDoDia = [
+    { maquina: "INJ-01", motivo: "Troca de molde", horas: 1.5, custoHora: 100 },
+    { maquina: "INJ-05", motivo: "Queda de energia", horas: 2.0, custoHora: 150 },
+    { maquina: "INJ-03", motivo: "Falta de matéria-prima", horas: 0.5, custoHora: 120 }
+];
+
+gerarRelatorio(historicoDoDia);
